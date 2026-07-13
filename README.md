@@ -37,16 +37,48 @@ These trusted headers are for local demonstration only.
 
 ## Technology
 
-- React + TypeScript + Vite
-- FastAPI + SQLAlchemy + Alembic
+- React + TypeScript + Vite (Node.js **22**)
+- FastAPI + SQLAlchemy + Alembic (Python **3.12**)
 - SQLite for the single-node POC
 - Tesseract and Poppler for local OCR
 - Docker Compose
 - Kubernetes manifests for Minikube
 
+## Quick start with Make
+
+The repository `Makefile` pins **Python 3.12** and **Node.js 22**, installs dependencies, and starts the stack.
+
+```bash
+make help            # list targets
+make setup-tools     # install Python 3.12 + Node 22 via Homebrew (macOS)
+make check-tools     # verify runtime versions
+make env             # create backend/.env + frontend/.env from examples
+make install         # backend/.venv + frontend npm deps (also ensures .env)
+make up              # Docker Compose build + start
+```
+
+Local env files (gitignored) are created from:
+
+- `backend/.env.example`
+- `frontend/.env.example`
+
+Validate with `make env-check`. Docker Compose still injects its own container environment (SQLite under `/app/data`, mock NetSuite settings).
+
+Local development without Docker:
+
+```bash
+make install
+make backend         # FastAPI on :8000 (terminal 1)
+make frontend        # Vite on :5173 (terminal 2)
+```
+
+Useful targets: `make doctor`, `make down`, `make logs`, `make test`, `make lint`, `make build-frontend`.
+
 ## Run with Docker Compose
 
 ```bash
+make up
+# or:
 docker compose build --no-cache
 docker compose up -d
 docker compose ps
@@ -61,6 +93,8 @@ Open:
 Inspect logs:
 
 ```bash
+make logs
+# or:
 docker compose logs --no-color migrate backend frontend
 ```
 
@@ -120,18 +154,26 @@ Idempotency-Key: expense-21-netsuite-v2
 
 ## Quality gates
 
-Backend:
+With Make (after `make install`):
+
+```bash
+make lint
+make test
+make build-frontend
+```
+
+Backend (manual):
 
 ```bash
 cd backend
-python -m pip install -r requirements.txt
+python3.12 -m pip install -r requirements.txt
 alembic upgrade head
 ruff check app tests alembic
 mypy app
 pytest --cov=app --cov-report=term-missing
 ```
 
-Frontend:
+Frontend (manual):
 
 ```bash
 cd frontend
@@ -145,7 +187,7 @@ npm audit --omit=dev
 Repository hygiene:
 
 ```bash
-python scripts/check_clean_source.py .
+python3.12 scripts/check_clean_source.py .
 ```
 
 ## Documentation

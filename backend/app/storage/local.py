@@ -1,4 +1,5 @@
 import os
+import shutil
 from pathlib import Path
 from uuid import uuid4
 
@@ -17,7 +18,12 @@ class LocalReceiptStorage:
     def save_temp(self, source: Path, extension: str) -> str:
         key = f"{uuid4().hex}{extension}"
         destination = self._path(key)
-        os.replace(source, destination)
+        try:
+            os.replace(source, destination)
+        except OSError:
+            # Docker Compose mounts /tmp as tmpfs and uploads on a volume — different devices.
+            shutil.copy2(source, destination)
+            source.unlink(missing_ok=True)
         return key
 
     def delete(self, key: str) -> None:

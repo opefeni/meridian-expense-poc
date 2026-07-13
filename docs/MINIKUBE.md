@@ -151,5 +151,5 @@ kubectl -n meridian-poc logs deployment/meridian-backend -c migrate
 
 ```bash
 kubectl -n meridian-poc get endpoints backend
-kubectl -n meridian-poc exec deployment/meridian-frontend -- wget -qO- http://meridian-backend:8000/api/v1/health/ready
+kubectl -n meridian-poc exec deployment/meridian-frontend -- wget -qO- http://backend:8000/api/v1/health/ready
 ```
