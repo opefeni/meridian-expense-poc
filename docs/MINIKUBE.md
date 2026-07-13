@@ -67,6 +67,16 @@ The backend init container runs `alembic upgrade head` before the API starts.
 
 ## 4. Open the application
 
+On many Docker Desktop setups, `minikube ip` NodePorts are not reachable from the Mac host. Prefer one of:
+
+```bash
+# Recommended on Docker Desktop
+kubectl -n meridian-poc port-forward service/meridian-frontend 5173:8080
+# then open http://127.0.0.1:5173
+```
+
+Or let Minikube create a tunnel URL:
+
 ```bash
 minikube service meridian-frontend -n meridian-poc --url
 ```
