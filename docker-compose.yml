@@ -1,0 +1,62 @@
+services:
+  migrate:
+    build: ./backend
+    command: ["alembic", "upgrade", "head"]
+    environment: &backend-env
+      DATABASE_URL: sqlite:////app/data/meridian.db
+      CORS_ORIGINS: http://localhost:5173
+      CORS_ALLOW_CREDENTIALS: "false"
+      UPLOAD_DIR: /app/data/uploads
+      MAX_UPLOAD_BYTES: 10485760
+      NETSUITE_PROVIDER: mock
+      NETSUITE_TIMEOUT_SECONDS: 5
+      NETSUITE_MAX_ATTEMPTS: 2
+    volumes: [meridian-data:/app/data]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs: [/tmp]
+    restart: "no"
+
+  backend:
+    build: ./backend
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment: *backend-env
+    volumes: [meridian-data:/app/data]
+    ports: ["8000:8000"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health/ready')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs: [/tmp]
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { cpus: "1.0", memory: 1G }
+
+  frontend:
+    build:
+      context: ./frontend
+      args: { VITE_API_BASE_URL: /api/v1 }
+    depends_on:
+      backend: { condition: service_healthy }
+    ports: ["5173:8080"]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://localhost:8080/ >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs: [/tmp, /var/cache/nginx, /var/run]
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { cpus: "0.5", memory: 256M }
+
+volumes:
+  meridian-data:

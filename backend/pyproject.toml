@@ -1,0 +1,22 @@
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+addopts = "--strict-markers --cov=app --cov-report=term-missing --cov-fail-under=85"
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+follow_imports = "skip"
+ignore_missing_imports = true
+cache_dir = "/tmp/meridian-mypy-cache"
+disallow_untyped_decorators = false
+disallow_subclassing_any = false
+warn_return_any = false
