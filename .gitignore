@@ -15,3 +15,7 @@ frontend/dist/
 frontend/vite.config.js
 frontend/vite.config.d.ts
 .DS_Store
+.cursor/
+.github/
+.vscode/
+
